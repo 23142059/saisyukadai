@@ -1,0 +1,74 @@
+#include <iostream>
+#include <vector>
+#include <string>
+#include <fstream>
+#include <sstream>
+using namespace std;
+
+class Student {
+private:
+    string name;
+    vector<int> scores;
+public:
+    Student(string n) : name(n) {}
+    void addScore(int score) { scores.push_back(score); }
+    double getAverage() const {
+        if (scores.empty()) return 0.0;
+        int sum = 0;
+        for (auto it = scores.begin(); it != scores.end(); ++it) sum += *it;
+        return static_cast<double>(sum) / scores.size();
+    }
+    string getName() const { return name; }
+    void showInfo() const {
+        cout << "名前: " << name << " | 平均: " << getAverage() << endl;
+    }
+};
+
+class Classroom {
+private:
+    vector<Student> students;
+public:
+    void addStudent(const Student& s) { students.push_back(s); }
+    void showAll() const {
+        cout << "=== クラス全員の成績一覧 ===" << endl;
+        for (auto it = students.begin(); it != students.end(); ++it) {
+            it->showInfo();
+        }
+    }
+    void showPassList(double passScore) const {
+        cout << "\n=== 合格者一覧 (" << passScore << "点以上) ===" << endl;
+        for (auto it = students.begin(); it != students.end(); ++it) {
+            if (it->getAverage() >= passScore) cout << it->getName() << endl;
+        }
+    }
+};
+
+int main() {
+    Classroom classroom;
+    ifstream file("scores.txt");
+
+    if (!file) {
+        cerr << "scores.txt を開けませんでした。" << endl;
+        return 1;
+    }
+
+    string line;
+    while (getline(file, line)) {
+        stringstream ss(line);
+        string name;
+        ss >> name;
+        Student s(name);
+
+        int score;
+        while (ss >> score) {
+            s.addScore(score);
+        }
+
+        classroom.addStudent(s);
+    }
+
+    classroom.showAll();
+    classroom.showPassList(70);
+
+    return 0;
+}
